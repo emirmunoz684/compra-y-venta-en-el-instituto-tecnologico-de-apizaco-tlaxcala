@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Búhos Market ITA | Compra y Venta - Instituto Tecnológico de Apizaco, Tlaxcala</title>
+    <meta name="description" content="Plataforma oficial comunitaria de compra y venta de productos para estudiantes y personal del Instituto Tecnológico de Apizaco (TecNM Apizaco, Tlaxcala) con pedidos directos por WhatsApp.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ita: {
+                            navy: '#0B2545',
+                            blue: '#134074',
+                            accent: '#1D4ED8',
+                            gold: '#F59E0B',
+                            light: '#EEF4ED'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-slate-50 text-slate-900 flex flex-col min-h-screen antialiased">
+
+    <!-- Barra Superior Institucional -->
+    <div class="bg-[#0B2545] text-slate-200 text-xs py-2 px-4 border-b border-blue-900/60">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-center sm:text-left">
+                <span class="bg-amber-400 text-[#0B2545] font-extrabold px-2 py-0.5 rounded text-[10px] uppercase tracking-wider">TecNM Apizaco</span>
+                <span>Comunidad Estudiantil · Compra y vende seguro dentro del <strong>Instituto Tecnológico de Apizaco, Tlaxcala</strong></span>
+            </div>
+            <div class="flex items-center gap-3 text-[11px] text-blue-200">
+                <span class="flex items-center gap-1"><i data-lucide="message-circle" class="w-3.5 h-3.5 text-emerald-400"></i> Pedidos 100% por WhatsApp</span>
+                <span class="hidden sm:inline">•</span>
+                <button onclick="app.resetDemo()" class="hover:text-amber-300 underline-offset-2 hover:underline transition">Restablecer datos demo</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header Principal Sticky -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="min-h-[4.5rem] py-3 flex items-center justify-between gap-3">
+                <!-- Logo -->
+                <button onclick="app.navigate('inicio')" class="flex items-center gap-2.5 text-left group shrink-0">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#0B2545] via-[#134074] to-blue-600 text-white flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
+                        <span class="text-xl" aria-hidden="true">🦉</span>
+                    </div>
+                    <div>
+                        <div class="text-lg sm:text-xl font-black tracking-tight text-[#0B2545] leading-tight">
+                            Búhos <span class="text-blue-600">Market</span>
+                        </div>
+                        <div class="text-[11px] font-semibold text-slate-500 leading-tight">ITA · Apizaco, Tlaxcala</div>
+                    </div>
+                </button>
+
+                <!-- Buscador Central (Desktop) -->
+                <div class="hidden lg:flex flex-1 max-w-md mx-4 items-center bg-slate-100 border border-slate-200 rounded-2xl px-3 py-2 focus-within:bg-white focus-within:ring-2 focus-within:ring-blue-500/30 focus-within:border-blue-500 transition">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 mr-2 shrink-0"></i>
+                    <input id="header-search" type="text" placeholder="Buscar libros, Arduino, comida, sudaderas..." class="w-full bg-transparent text-sm text-slate-800 placeholder-slate-400 focus:outline-none">
+                </div>
+
+                <!-- Acciones rápidas -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <button onclick="app.navigate('vender')" class="flex items-center gap-1.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-extrabold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl shadow-sm transition active:scale-95">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span>Vender Producto</span>
+                    </button>
+
+                    <button onclick="app.navigate('cuenta')" class="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition">
+                        <i data-lucide="user" class="w-4 h-4 text-blue-600"></i>
+                        <span id="header-user-name">Mi Cuenta</span>
+                    </button>
+
+                    <button onclick="app.toggleCartDrawer(true)" class="relative p-2.5 rounded-xl border border-slate-200 bg-white hover:border-blue-300 hover:text-blue-600 text-slate-700 transition" aria-label="Abrir carrito">
+                        <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+                        <span id="cart-count-badge" class="hidden absolute -top-1.5 -right-1.5 bg-blue-600 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full min-w-[18px] text-center shadow">0</span>
+                    </button>
+
+                    <button onclick="app.toggleMobileMenu()" class="lg:hidden p-2.5 rounded-xl border border-slate-200 bg-white text-slate-700" aria-label="Menú">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Barra de Navegación por Secciones (Desktop) -->
+            <nav aria-label="Secciones principales" class="hidden lg:flex items-center gap-1 pb-2.5 overflow-x-auto text-xs font-bold">
+                <button data-nav="inicio" onclick="app.navigate('inicio')" class="nav-btn active px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition">
+                    <i data-lucide="home" class="w-3.5 h-3.5"></i> Inicio
+                </button>
+                <button data-nav="categorias" onclick="app.navigate('categorias')" class="nav-btn px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition">
+                    <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i> Categorías y Catálogo
+                </button>
+                <button data-nav="ofertas" onclick="app.navigate('ofertas')" class="nav-btn px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition">
+                    <i data-lucide="flame" class="w-3.5 h-3.5 text-amber-500"></i> Ofertas y Promociones
+                </button>
+                <button data-nav="vender" onclick="app.navigate('vender')" class="nav-btn px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition">
+                    <i data-lucide="upload-cloud" class="w-3.5 h-3.5 text-blue-600"></i> Subir Producto
+                </button>
+                <button data-nav="carrito" onclick="app.navigate('carrito')" class="nav-btn px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition">
+                    <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i> Carrito de Compras
+                    <span id="nav-cart-pill" class="hidden bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded-full text-[10px]">0</span>
+                </button>
+                <button data-nav="checkout" onclick="app.navigate('checkout')" class="nav-btn px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition">
+                    <i data-lucide="credit-card" class="w-3.5 h-3.5 text-emerald-600"></i> Pagos y Finalizar Compra
+                </button>
+                <button data-nav="cuenta" onclick="app.navigate('cuenta')" class="nav-btn px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition">
+                    <i data-lucide="user-circle" class="w-3.5 h-3.5"></i> Mi Cuenta
+                </button>
+                <button data-nav="contacto" onclick="app.navigate('contacto')" class="nav-btn px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition">
+                    <i data-lucide="headphones" class="w-3.5 h-3.5"></i> Contacto y Atención
+                </button>
+            </nav>
+        </div>
+
+        <!-- Menú Móvil Desplegable -->
+        <div id="mobile-menu" class="hidden lg:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-2">
+            <div class="flex items-center bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 mb-2">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 mr-2"></i>
+                <input id="mobile-search" type="text" placeholder="Buscar productos en el ITA..." class="w-full bg-transparent text-xs text-slate-800 focus:outline-none">
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs font-bold">
+                <button onclick="app.navigate('inicio'); app.toggleMobileMenu(false)" class="mobile-nav-btn p-2.5 rounded-xl bg-slate-50 text-left flex items-center gap-2"><i data-lucide="home" class="w-4 h-4 text-blue-600"></i> Inicio</button>
+                <button onclick="app.navigate('categorias'); app.toggleMobileMenu(false)" class="mobile-nav-btn p-2.5 rounded-xl bg-slate-50 text-left flex items-center gap-2"><i data-lucide="layout-grid" class="w-4 h-4 text-blue-600"></i> Categorías</button>
+                <button onclick="app.navigate('ofertas'); app.toggleMobileMenu(false)" class="mobile-nav-btn p-2.5 rounded-xl bg-slate-50 text-left flex items-center gap-2"><i data-lucide="flame" class="w-4 h-4 text-amber-500"></i> Ofertas</button>
+                <button onclick="app.navigate('vender'); app.toggleMobileMenu(false)" class="mobile-nav-btn p-2.5 rounded-xl bg-slate-50 text-left flex items-center gap-2"><i data-lucide="plus-circle" class="w-4 h-4 text-indigo-600"></i> Subir Producto</button>
+                <button onclick="app.navigate('carrito'); app.toggleMobileMenu(false)" class="mobile-nav-btn p-2.5 rounded-xl bg-slate-50 text-left flex items-center gap-2"><i data-lucide="shopping-cart" class="w-4 h-4 text-blue-600"></i> Carrito</button>
+                <button onclick="app.navigate('checkout'); app.toggleMobileMenu(false)" class="mobile-nav-btn p-2.5 rounded-xl bg-slate-50 text-left flex items-center gap-2"><i data-lucide="credit-card" class="w-4 h-4 text-emerald-600"></i> Pagos</button>
+                <button onclick="app.navigate('cuenta'); app.toggleMobileMenu(false)" class="mobile-nav-btn p-2.5 rounded-xl bg-slate-50 text-left flex items-center gap-2"><i data-lucide="user" class="w-4 h-4 text-slate-600"></i> Mi Cuenta</button>
+                <button onclick="app.navigate('contacto'); app.toggleMobileMenu(false)" class="mobile-nav-btn p-2.5 rounded-xl bg-slate-50 text-left flex items-center gap-2"><i data-lucide="headphones" class="w-4 h-4 text-slate-600"></i> Contacto</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- ==================== 1. SECCIÓN INICIO ==================== -->
+        <section id="section-inicio" class="app-section space-y-10">
+            <!-- Hero Banner ITA -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0B2545] via-[#134074] to-blue-800 text-white p-6 sm:p-10 lg:p-12 shadow-xl">
+                <div class="absolute -right-16 -top-16 w-72 h-72 rounded-full bg-amber-400/15 blur-2xl pointer-events-none"></div>
+                <div class="absolute -left-10 -bottom-20 w-64 h-64 rounded-full bg-blue-400/15 blur-2xl pointer-events-none"></div>
+
+                <div class="relative z-10 grid lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-7 space-y-5">
+                        <div class="inline-flex items-center gap-2 bg-white/10 border border-white/20 px-3 py-1.5 rounded-full text-xs font-semibold text-amber-300">
+                            <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+                            Instituto Tecnológico de Apizaco · Tlaxcala
+                        </div>
+                        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight">
+                            El Mercado Estudiantil del <span class="text-amber-400">Tec de Apizaco</span>
+                        </h1>
+                        <p class="text-blue-100 text-sm sm:text-base max-w-2xl leading-relaxed">
+                            Compra y vende libros, componentes electrónicos, batas, comida del día, sudaderas del Tec y asesorías entre compañeros del campus. Acuerda tu entrega dentro del ITA y finaliza tu pedido directo por <strong>WhatsApp</strong>.
+                        </p>
+                        <div class="flex flex-wrap gap-3 pt-1">
+                            <button onclick="app.navigate('categorias')" class="bg-amber-400 hover:bg-amber-300 text-[#0B2545] font-extrabold text-sm px-6 py-3.5 rounded-2xl shadow-lg transition flex items-center gap-2">
+                                <i data-lucide="store" class="w-4 h-4"></i> Explorar Catálogo
+                            </button>
+                            <button onclick="app.navigate('vender')" class="bg-white/15 hover:bg-white/25 border border-white/25 text-white font-bold text-sm px-6 py-3.5 rounded-2xl transition flex items-center gap-2">
+                                <i data-lucide="plus-circle" class="w-4 h-4 text-amber-300"></i> Publicar mi Producto
+                            </button>
+                            <button onclick="app.navigate('ofertas')" class="bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 font-bold text-sm px-5 py-3.5 rounded-2xl transition flex items-center gap-2">
+                                <i data-lucide="flame" class="w-4 h-4 text-amber-300"></i> Ver Ofertas
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tarjeta Resumen en Hero -->
+                    <div class="lg:col-span-5 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-5 sm:p-6 space-y-4">
+                        <div class="flex items-center justify-between border-b border-white/15 pb-3">
+                            <div>
+                                <div class="text-xs text-blue-200 font-semibold uppercase tracking-wider">Campus Apizaco</div>
+                                <div class="text-lg font-extrabold">Puntos Seguros de Entrega</div>
+                            </div>
+                            <span class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center">
+                                <i data-lucide="shield-check" class="w-6 h-6"></i>
+                            </span>
+                        </div>
+                        <ul class="space-y-2.5 text-xs sm:text-sm text-blue-100">
+                            <li class="flex items-center gap-2.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span> Explanada Principal y Asta Bandera</li>
+                            <li class="flex items-center gap-2.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span> Cafetería Central del ITA</li>
+                            <li class="flex items-center gap-2.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span> Biblioteca y Centro de Cómputo</li>
+                            <li class="flex items-center gap-2.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span> Edificios de Sistemas, Industrial y Mecatrónica</li>
+                        </ul>
+                        <div class="grid grid-cols-3 gap-2 pt-2 border-t border-white/15 text-center">
+                            <div class="bg-white/10 rounded-xl p-2">
+                                <div id="stat-total-products" class="text-lg font-black text-amber-300">0</div>
+                                <div class="text-[11px] text-blue-100">Productos</div>
+                            </div>
+                            <div class="bg-white/10 rounded-xl p-2">
+                                <div class="text-lg font-black text-emerald-300">0%</div>
+                                <div class="text-[11px] text-blue-100">Comisión</div>
+                            </div>
+                            <div class="bg-white/10 rounded-xl p-2">
+                                <div class="text-lg font-black text-white">WhatsApp</div>
+                                <div class="text-[11px] text-blue-100">Trato directo</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Categorías Rápidas en Inicio -->
+            <div>
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-black text-[#0B2545]">Explora por Categoría</h2>
+                        <p class="text-xs sm:text-sm text-slate-500">Encuentra justo lo que necesitas para tus clases o tu día en el Tec</p>
+                    </div>
+                    <button onclick="app.navigate('categorias')" class="text-xs sm:text-sm font-bold text-blue-600 hover:text-blue-800 flex items-center gap-1">
+                        Ver todo <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <div id="home-categories-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+            </div>
+
+            <!-- Productos Destacados en Inicio -->
+            <div>
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-black text-[#0B2545]">Lo más buscado en el Campus</h2>
+                        <p class="text-xs sm:text-sm text-slate-500">Publicaciones recientes de estudiantes y emprendedores del ITA</p>
+                    </div>
+                    <button onclick="app.navigate('categorias')" class="text-xs sm:text-sm font-bold text-blue-600 hover:text-blue-800 flex items-center gap-1">
+                        Ir al catálogo <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <div id="home-featured-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+            </div>
+
+            <!-- Cómo Funciona -->
+            <div class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-xs">
+                <h2 class="text-xl font-black text-[#0B2545] mb-6 text-center">¿Cómo funciona Búhos Market ITA?</h2>
+                <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-2">
+                        <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 font-black flex items-center justify-center">1</div>
+                        <h3 class="font-bold text-slate-900">Elige o sube productos</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">Explora el catálogo del Tecnológico de Apizaco o publica gratis lo que quieras vender.</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-2">
+                        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 font-black flex items-center justify-center">2</div>
+                        <h3 class="font-bold text-slate-900">Agrega al carrito</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">Arma tu pedido, aplica cupones estudiantiles y elige tu punto de entrega dentro del ITA.</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-2">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 font-black flex items-center justify-center">3</div>
+                        <h3 class="font-bold text-slate-900">Finaliza por WhatsApp</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">Generamos automáticamente tu ticket detallado para enviarlo por WhatsApp en un clic.</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-2">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 font-black flex items-center justify-center">4</div>
+                        <h3 class="font-bold text-slate-900">Entrega segura en el Tec</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">Recibe en explanada, cafetería o biblioteca y paga en efectivo o transferencia.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 2. SECCIÓN CATEGORÍAS Y CATÁLOGO ==================== -->
+        <section id="section-categorias" class="app-section hidden space-y-6">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 bg-white border border-slate-200 rounded-3xl p-6 shadow-xs">
+                <div>
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-blue-600">Catálogo Completo ITA</span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-[#0B2545]">Categorías y Productos</h2>
+                    <p class="text-sm text-slate-500">Filtra por categoría, busca artículos o selecciona puntos de entrega en Apizaco.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="flex items-center bg-slate-100 border border-slate-200 rounded-xl px-3 py-2">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 mr-2"></i>
+                        <input id="catalog-search" type="text" placeholder="Buscar en catálogo..." class="bg-transparent text-xs sm:text-sm focus:outline-none w-44 sm:w-56">
+                    </div>
+                    <select id="catalog-sort" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 focus:outline-none">
+                        <option value="recent">Más recientes</option>
+                        <option value="price-asc">Menor precio</option>
+                        <option value="price-desc">Mayor precio</option>
+                        <option value="offers">Solo con descuento</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Chips de Categorías -->
+            <div id="catalog-category-chips" class="flex flex-wrap gap-2"></div>
+
+            <!-- Contador y Limpiar filtros -->
+            <div class="flex items-center justify-between text-xs text-slate-500">
+                <span id="catalog-results-label">Mostrando productos...</span>
+                <button onclick="app.clearCatalogFilters()" class="text-blue-600 font-bold hover:underline">Limpiar filtros</button>
+            </div>
+
+            <!-- Grid de Productos -->
+            <div id="catalog-products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+        </section>
+
+        <!-- ==================== 3. SECCIÓN OFERTAS Y PROMOCIONES ==================== -->
+        <section id="section-ofertas" class="app-section hidden space-y-6">
+            <div class="rounded-3xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-white p-6 sm:p-8 shadow-lg">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                    <div class="space-y-2 max-w-2xl">
+                        <span class="inline-flex items-center gap-1.5 bg-white/20 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider">
+                            <i data-lucide="flame" class="w-4 h-4"></i> Promociones Estudiantiles ITA
+                        </span>
+                        <h2 class="text-2xl sm:text-3xl font-black">Ofertas, Remates de Semestre y Cupones</h2>
+                        <p class="text-amber-50 text-sm">Aprovecha descuentos especiales de compañeros y aplica cupones directamente en tu carrito antes de enviar tu pedido por WhatsApp.</p>
+                    </div>
+                    <div class="grid sm:grid-cols-2 gap-3 shrink-0">
+                        <div class="bg-white/15 backdrop-blur-sm border border-white/25 rounded-2xl p-3.5">
+                            <div class="text-[11px] uppercase font-bold text-amber-100">10% de descuento</div>
+                            <div class="flex items-center justify-between gap-3 mt-1">
+                                <code class="font-black text-base tracking-wider">BUHO10</code>
+                                <button onclick="app.applyCouponCode('BUHO10')" class="bg-white text-orange-600 text-xs font-extrabold px-2.5 py-1 rounded-lg hover:bg-amber-50">Aplicar</button>
+                            </div>
+                        </div>
+                        <div class="bg-white/15 backdrop-blur-sm border border-white/25 rounded-2xl p-3.5">
+                            <div class="text-[11px] uppercase font-bold text-amber-100">$30 MXN en compras +$250</div>
+                            <div class="flex items-center justify-between gap-3 mt-1">
+                                <code class="font-black text-base tracking-wider">TEC2026</code>
+                                <button onclick="app.applyCouponCode('TEC2026')" class="bg-white text-orange-600 text-xs font-extrabold px-2.5 py-1 rounded-lg hover:bg-amber-50">Aplicar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="offers-products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+        </section>
+
+        <!-- ==================== 4. SECCIÓN SUBIR PRODUCTO / VENDER ==================== -->
+        <section id="section-vender" class="app-section hidden">
+            <div class="max-w-4xl mx-auto bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-xs space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                    <div>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-amber-600">Publica Gratis en el Campus</span>
+                        <h2 id="sell-form-title" class="text-2xl font-black text-[#0B2545]">Subir Nuevo Producto a la Venta</h2>
+                        <p class="text-xs sm:text-sm text-slate-500">Todos los estudiantes y personal del ITA podrán verlo y contactarte directo por WhatsApp.</p>
+                    </div>
+                    <button id="cancel-edit-btn" onclick="app.resetSellForm()" class="hidden text-xs font-bold text-slate-500 hover:text-slate-800 px-3 py-1.5 rounded-lg border border-slate-200">
+                        Cancelar edición
+                    </button>
+                </div>
+
+                <form id="sell-product-form" class="grid md:grid-cols-12 gap-6">
+                    <input type="hidden" id="sell-edit-id" value="">
+
+                    <!-- Columna Imagen -->
+                    <div class="md:col-span-5 space-y-4">
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Foto del Producto</label>
+                        <div class="aspect-square rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 overflow-hidden flex flex-col items-center justify-center relative group">
+                            <img id="sell-image-preview" src="" alt="Vista previa" class="w-full h-full object-cover hidden">
+                            <div id="sell-image-placeholder" class="text-center p-4 space-y-2">
+                                <div class="w-12 h-12 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center mx-auto">
+                                    <i data-lucide="image-plus" class="w-6 h-6"></i>
+                                </div>
+                                <p class="text-xs font-semibold text-slate-600">Sube una imagen desde tu dispositivo o pega un enlace</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            <label class="block w-full cursor-pointer text-center bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold py-2.5 px-4 rounded-xl transition">
+                                <i data-lucide="upload" class="w-3.5 h-3.5 inline mr-1"></i> Elegir foto de archivo
+                                <input id="sell-image-file" type="file" accept="image/*" class="hidden">
+                            </label>
+                            <input id="sell-image-url" type="url" placeholder="O pega una URL de imagen (opcional)" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+                            <p class="text-[11px] text-slate-400">Si no subes foto, generaremos una portada ilustrada según la categoría.</p>
+                        </div>
+                    </div>
+
+                    <!-- Columna Datos -->
+                    <div class="md:col-span-7 space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Nombre del producto o servicio *</label>
+                            <input id="sell-title" type="text" required placeholder="Ej. Kit Arduino Uno + Protoboard, Calculadora Casio fx-991EX..." class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Precio (MXN) *</label>
+                                <input id="sell-price" type="number" min="1" step="1" required placeholder="150" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Precio anterior (si es oferta)</label>
+                                <input id="sell-old-price" type="number" min="0" step="1" placeholder="Opcional (ej. 220)" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Categoría *</label>
+                                <select id="sell-category" required class="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none"></select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Estado *</label>
+                                <select id="sell-condition" required class="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none">
+                                    <option value="Nuevo">Nuevo</option>
+                                    <option value="Seminuevo">Seminuevo / Buen estado</option>
+                                    <option value="Hecho en el Tec / Comida">Recién hecho / Comida</option>
+                                    <option value="Servicio">Servicio / Asesoría</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Tu Nombre *</label>
+                                <input id="sell-seller" type="text" required placeholder="Ej. Carlos Mendoza" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Carrera / Área ITA *</label>
+                                <input id="sell-career" type="text" required placeholder="Ej. Ing. en Sistemas 6°" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">WhatsApp de contacto (10 dígitos) *</label>
+                                <input id="sell-whatsapp" type="tel" required pattern="[0-9\s\-\+]{10,15}" placeholder="2411234567" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Punto de entrega en el ITA *</label>
+                                <select id="sell-location" required class="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none">
+                                    <option value="Explanada Principal ITA">Explanada Principal ITA</option>
+                                    <option value="Cafetería Central">Cafetería Central</option>
+                                    <option value="Biblioteca / Centro de Información">Biblioteca / Centro de Información</option>
+                                    <option value="Edificio de Sistemas y Computación">Edificio de Sistemas y Computación</option>
+                                    <option value="Edificio de Mecatrónica / Electrónica">Edificio de Mecatrónica / Electrónica</option>
+                                    <option value="Edificio de Industrial y Gestión">Edificio de Industrial y Gestión</option>
+                                    <option value="Entrada Principal (Caseta)">Entrada Principal (Caseta)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Descripción y detalles *</label>
+                            <textarea id="sell-description" rows="3" required placeholder="Describe características, horarios en los que entregas en el Tecnológico de Apizaco, si aceptas cambio, etc." class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30"></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full bg-gradient-to-r from-[#0B2545] to-blue-700 hover:from-blue-900 hover:to-blue-800 text-white font-extrabold text-sm py-3.5 rounded-2xl shadow-md transition flex items-center justify-center gap-2">
+                            <i data-lucide="check-circle-2" class="w-5 h-5 text-amber-400"></i>
+                            <span id="sell-submit-label">Publicar Producto en Búhos Market</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- ==================== 5. SECCIÓN CARRITO DE COMPRAS ==================== -->
+        <section id="section-carrito" class="app-section hidden space-y-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-blue-600">Tu Pedido Actual</span>
+                    <h2 class="text-2xl sm:text-3xl font-black text-[#0B2545]">Carrito de Compras</h2>
+                </div>
+                <button onclick="app.navigate('categorias')" class="text-xs sm:text-sm font-bold text-blue-600 hover:underline flex items-center gap-1">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i> Seguir comprando
+                </button>
+            </div>
+
+            <div id="cart-page-content" class="grid lg:grid-cols-12 gap-6">
+                <!-- Se renderiza dinámicamente -->
+            </div>
+        </section>
+
+        <!-- ==================== 6. SECCIÓN PAGOS Y FINALIZAR COMPRA ==================== -->
+        <section id="section-checkout" class="app-section hidden space-y-6">
+            <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-600">Confirmación por WhatsApp</span>
+                <h2 class="text-2xl sm:text-3xl font-black text-[#0B2545]">Pagos y Finalizar Compra</h2>
+                <p class="text-sm text-slate-500">Completa tus datos de entrega dentro del Instituto Tecnológico de Apizaco y envía tu orden por WhatsApp.</p>
+            </div>
+
+            <div id="checkout-page-content" class="grid lg:grid-cols-12 gap-6">
+                <!-- Se renderiza dinámicamente -->
+            </div>
+        </section>
+
+        <!-- ==================== 7. SECCIÓN MI CUENTA ==================== -->
+        <section id="section-cuenta" class="app-section hidden space-y-6">
+            <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#0B2545] to-blue-600 text-white text-2xl font-black flex items-center justify-center shadow-md" id="account-avatar">B</div>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-black text-[#0B2545]" id="account-display-name">Estudiante Búho</h2>
+                        <p class="text-xs sm:text-sm text-slate-500" id="account-display-meta">Instituto Tecnológico de Apizaco · Tlaxcala</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="app.switchAccountTab('profile')" class="acc-tab-btn active px-4 py-2 rounded-xl text-xs font-bold transition">Perfil</button>
+                    <button onclick="app.switchAccountTab('listings')" class="acc-tab-btn px-4 py-2 rounded-xl text-xs font-bold transition">Mis Publicaciones (<span id="acc-listings-count">0</span>)</button>
+                    <button onclick="app.switchAccountTab('orders')" class="acc-tab-btn px-4 py-2 rounded-xl text-xs font-bold transition">Mis Compras (<span id="acc-orders-count">0</span>)</button>
+                    <button onclick="app.switchAccountTab('favorites')" class="acc-tab-btn px-4 py-2 rounded-xl text-xs font-bold transition">Favoritos (<span id="acc-favs-count">0</span>)</button>
+                </div>
+            </div>
+
+            <div id="account-tab-body"></div>
+        </section>
+
+        <!-- ==================== 8. SECCIÓN CONTACTO Y ATENCIÓN AL CLIENTE ==================== -->
+        <section id="section-contacto" class="app-section hidden space-y-8">
+            <div class="grid lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="bg-gradient-to-br from-[#0B2545] to-blue-800 text-white rounded-3xl p-6 sm:p-8 space-y-5 shadow-lg">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300">Atención a la Comunidad ITA</span>
+                        <h2 class="text-2xl font-black">Contacto y Soporte Estudiantil</h2>
+                        <p class="text-sm text-blue-100 leading-relaxed">¿Tienes dudas sobre cómo publicar, reportar una entrega, sugerir una categoría o solicitar apoyo con un pedido?</p>
+
+                        <div class="space-y-3 text-sm pt-2">
+                            <div class="flex items-start gap-3 bg-white/10 p-3.5 rounded-2xl">
+                                <i data-lucide="map-pin" class="w-5 h-5 text-amber-400 shrink-0 mt-0.5"></i>
+                                <div>
+                                    <div class="font-bold">Instituto Tecnológico de Apizaco</div>
+                                    <div class="text-xs text-blue-100">Av. Instituto Tecnológico s/n, Tzompantepec / Apizaco, Tlaxcala, C.P. 90491</div>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-3 bg-white/10 p-3.5 rounded-2xl">
+                                <i data-lucide="message-circle" class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5"></i>
+                                <div>
+                                    <div class="font-bold">Mesa de Ayuda WhatsApp</div>
+                                    <div class="text-xs text-blue-100">+52 241 100 2026 · Lun a Vie 8:00 - 19:00 hrs</div>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-3 bg-white/10 p-3.5 rounded-2xl">
+                                <i data-lucide="mail" class="w-5 h-5 text-blue-300 shrink-0 mt-0.5"></i>
+                                <div>
+                                    <div class="font-bold">Correo de Atención</div>
+                                    <div class="text-xs text-blue-100">soporte.buhosmarket@apizaco.tecnm.mx (demo comunitario)</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <a href="https://wa.me/522411002026?text=Hola%20soporte%20de%20B%C3%BAhos%20Market%20ITA%20Apizaco%2C%20necesito%20ayuda%20con..." target="_blank" rel="noopener" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm py-3.5 rounded-2xl flex items-center justify-center gap-2 transition shadow-md">
+                            <i data-lucide="message-circle" class="w-5 h-5"></i> Chatear por WhatsApp con Soporte
+                        </a>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7 bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-xs space-y-5">
+                    <h3 class="text-xl font-black text-[#0B2545]">Envíanos un mensaje o reporte</h3>
+                    <form id="contact-form" class="space-y-4">
+                        <div class="grid sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Nombre completo *</label>
+                                <input id="contact-name" type="text" required placeholder="Tu nombre" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Tu WhatsApp *</label>
+                                <input id="contact-phone" type="tel" required placeholder="241..." class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Motivo de contacto</label>
+                            <select id="contact-topic" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none">
+                                <option value="Duda sobre compra/venta">Duda sobre compra o venta</option>
+                                <option value="Reportar producto o vendedor">Reportar producto o vendedor</option>
+                                <option value="Sugerir mejora al sitio">Sugerir mejora para el ITA</option>
+                                <option value="Problema con un pedido">Problema con un pedido</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Mensaje *</label>
+                            <textarea id="contact-message" rows="4" required placeholder="Cuéntanos en qué podemos ayudarte..." class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/30"></textarea>
+                        </div>
+                        <div class="flex flex-wrap gap-3">
+                            <button type="submit" class="bg-[#0B2545] hover:bg-blue-900 text-white font-bold text-sm px-6 py-3 rounded-xl transition flex items-center gap-2">
+                                <i data-lucide="send" class="w-4 h-4"></i> Enviar por WhatsApp
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Preguntas Frecuentes -->
+            <div class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-xs">
+                <h3 class="text-xl font-black text-[#0B2545] mb-4">Preguntas Frecuentes (FAQ)</h3>
+                <div class="grid md:grid-cols-2 gap-4 text-sm">
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                        <div class="font-bold text-slate-900 mb-1">¿Cómo se realizan los pagos?</div>
+                        <p class="text-xs text-slate-600 leading-relaxed">Al finalizar tu compra en la sección de Pagos, tu pedido se envía por WhatsApp con el método que elijas: efectivo contra entrega dentro del ITA o transferencia bancaria al recibir tu producto.</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                        <div class="font-bold text-slate-900 mb-1">¿Tiene costo publicar mis productos?</div>
+                        <p class="text-xs text-slate-600 leading-relaxed">No, publicar es 100% gratuito para toda la comunidad del Instituto Tecnológico de Apizaco (estudiantes, docentes y emprendedores locales).</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                        <div class="font-bold text-slate-900 mb-1">¿Dónde son las entregas seguras?</div>
+                        <p class="text-xs text-slate-600 leading-relaxed">Recomendamos siempre entregar en zonas concurridas del campus en horario escolar: Explanada Principal, Cafetería Central, Biblioteca o Caseta de entrada.</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                        <div class="font-bold text-slate-900 mb-1">¿Puedo editar o borrar un producto que subí?</div>
+                        <p class="text-xs text-slate-600 leading-relaxed">Sí, entra a "Mi Cuenta" &gt; "Mis Publicaciones" para editar precio, descripción o eliminar un producto cuando ya se haya vendido.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER INSTITUCIONAL -->
+    <footer class="bg-[#0B2545] text-slate-300 mt-12 border-t border-blue-900">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid sm:grid-cols-2 lg:grid-cols-4 gap-8 text-xs">
+            <div class="space-y-3">
+                <div class="flex items-center gap-2 text-white font-black text-base">
+                    <span>🦉</span> Búhos Market ITA
+                </div>
+                <p class="text-slate-400 leading-relaxed">
+                    Plataforma comunitaria de comercio estudiantil diseñada para el Instituto Tecnológico de Apizaco en Tlaxcala.
+                </p>
+            </div>
+            <div>
+                <h4 class="text-white font-bold mb-3 uppercase tracking-wider text-[11px]">Secciones</h4>
+                <ul class="space-y-2">
+                    <li><button onclick="app.navigate('inicio')" class="hover:text-amber-300">Inicio</button></li>
+                    <li><button onclick="app.navigate('categorias')" class="hover:text-amber-300">Categorías y Catálogo</button></li>
+                    <li><button onclick="app.navigate('ofertas')" class="hover:text-amber-300">Ofertas y Promociones</button></li>
+                    <li><button onclick="app.navigate('vender')" class="hover:text-amber-300">Subir Producto</button></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-white font-bold mb-3 uppercase tracking-wider text-[11px]">Compras y Cuenta</h4>
+                <ul class="space-y-2">
+                    <li><button onclick="app.navigate('carrito')" class="hover:text-amber-300">Carrito de Compras</button></li>
+                    <li><button onclick="app.navigate('checkout')" class="hover:text-amber-300">Pagos y Finalizar Compra</button></li>
+                    <li><button onclick="app.navigate('cuenta')" class="hover:text-amber-300">Mi Cuenta</button></li>
+                    <li><button onclick="app.navigate('contacto')" class="hover:text-amber-300">Contacto y Atención</button></li>
+                </ul>
+            </div>
+            <div class="space-y-2">
+                <h4 class="text-white font-bold mb-3 uppercase tracking-wider text-[11px]">Campus Apizaco</h4>
+                <p class="text-slate-400">Av. Instituto Tecnológico s/n, Apizaco, Tlaxcala.</p>
+                <p class="text-emerald-400 font-semibold flex items-center gap-1.5 pt-1">
+                    <i data-lucide="message-circle" class="w-4 h-4"></i> Compras directas por WhatsApp
+                </p>
+            </div>
+        </div>
+        <div class="border-t border-blue-900/70 py-4 text-center text-[11px] text-slate-400">
+            © 2026 Búhos Market ITA · Comunidad del Instituto Tecnológico de Apizaco, Tlaxcala.
+        </div>
+    </footer>
+
+    <!-- DRAWER LATERAL DEL CARRITO -->
+    <div id="cart-drawer-backdrop" onclick="app.toggleCartDrawer(false)" class="hidden fixed inset-0 bg-slate-950/50 backdrop-blur-xs z-50"></div>
+    <aside id="cart-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col">
+        <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <i data-lucide="shopping-cart" class="w-5 h-5 text-blue-600"></i>
+                <h3 class="font-black text-lg text-[#0B2545]">Tu Carrito</h3>
+            </div>
+            <button onclick="app.toggleCartDrawer(false)" class="p-2 rounded-xl hover:bg-slate-100 text-slate-500">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+        <div id="cart-drawer-items" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+        <div id="cart-drawer-footer" class="p-5 border-t border-slate-200 bg-slate-50 space-y-3"></div>
+    </aside>
+
+    <!-- MODAL DETALLE DE PRODUCTO -->
+    <div id="product-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
+        <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl relative animate-modal">
+            <button onclick="app.closeProductModal()" class="absolute top-4 right-4 z-10 p-2 rounded-full bg-white/90 hover:bg-slate-100 border border-slate-200 text-slate-700">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div id="product-modal-body"></div>
+        </div>
+    </div>
+
+    <!-- BOTÓN FLOTANTE WHATSAPP ATENCIÓN -->
+    <button onclick="app.navigate('contacto')" title="Atención al cliente ITA" class="fixed bottom-5 right-5 z-40 bg-emerald-500 hover:bg-emerald-600 text-white p-3.5 rounded-full shadow-lg shadow-emerald-500/30 transition hover:scale-105 flex items-center gap-2">
+        <i data-lucide="message-circle" class="w-6 h-6"></i>
+        <span class="hidden sm:inline text-xs font-extrabold pr-1">Ayuda ITA</span>
+    </button>
+
+    <!-- CONTENEDOR TOASTS -->
+    <div id="toast-container" class="fixed bottom-5 left-5 z-50 space-y-2 max-w-sm"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
